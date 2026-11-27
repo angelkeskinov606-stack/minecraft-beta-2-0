@@ -3,57 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Minecraft Beta 2.1 Version — 3D</title>
-  <meta name="theme-color" content="#38bdf8" />
+  <title>Minecraft Beta 2.1 Version</title>
+  <meta name="theme-color" content="#0f172a" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; touch-action: none; }
-    #view3d { position: fixed; inset: 0; width: 100%; height: 100%; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
+    canvas#mcCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* РЪКА ОТ ПЪРВО ЛИЦЕ */
-    #handView {
-      position: fixed; right: 24px; bottom: 52px; z-index: 12; pointer-events: none;
-      transform-origin: 80% 90%; transition: transform 0.08s ease;
-    }
-    #handView.swing { transform: rotate(-38deg) translate(-14px, -18px); }
-    .sword-blade {
-      width: 16px; height: 64px; margin: 0 auto -6px; border-radius: 3px 3px 0 0;
-      background: #d97706; border: 2px solid #78350f; box-shadow: 0 0 12px rgba(0,0,0,0.45);
-    }
-    .sword-blade.iron { background: #e2e8f0; border-color: #64748b; }
-    .sword-blade.dia  { background: #38bdf8; border-color: #0284c7; }
-    .sword-guard { width: 38px; height: 8px; margin: 0 auto; background: #78350f; border-radius: 2px; }
-    .mc-arm {
-      width: 34px; height: 86px; margin: 0 auto; background: #fde68a;
-      border: 2px solid #b45309; border-radius: 4px;
-      box-shadow: inset -6px 0 0 rgba(0,0,0,0.14), 0 8px 18px rgba(0,0,0,0.5);
-    }
-
-    /* НАЧАЛЕН ЕКРАН */
     #startOverlay {
       position: fixed; inset: 0; z-index: 40;
-      background: linear-gradient(180deg, #0284c7 0%, #0f172a 65%, #14532d 100%);
+      background: linear-gradient(180deg, #1d4ed8 0%, #0f172a 55%, #14532d 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 20px; text-align: center; gap: 14px;
     }
     .mc-title {
-      font-size: 32px; font-weight: 900; letter-spacing: 1px; color: #fde047;
-      text-shadow: 0 3px 0 #3f2e00, 0 8px 20px rgba(0,0,0,0.65);
+      font-size: 30px; font-weight: 900; letter-spacing: 1px; color: #fde047;
+      text-shadow: 0 3px 0 #3f2e00, 0 6px 18px rgba(0,0,0,0.6);
     }
     .mc-ver {
-      background: rgba(15, 23, 42, 0.85); border: 2px solid #4ade80; color: #86efac;
-      padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      display: inline-block; background: rgba(15, 23, 42, 0.85); border: 2px solid #4ade80;
+      color: #86efac; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
     }
-    .mc-desc { max-width: 430px; font-size: 13px; color: #e2e8f0; line-height: 1.45; }
+    .mc-desc { max-width: 420px; font-size: 13px; color: #e2e8f0; line-height: 1.45; }
+    .start-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
     .btn {
-      padding: 11px 20px; border-radius: 12px; border: none; font-weight: 900;
-      font-size: 14px; cursor: pointer;
+      padding: 12px 20px; border-radius: 12px; border: none; font-weight: 900;
+      font-size: 14px; cursor: pointer; touch-action: manipulation;
     }
     .btn-green { background: #22c55e; color: #052e16; box-shadow: 0 4px 0 #15803d; }
     .btn-gold { background: #facc15; color: #1e1300; box-shadow: 0 4px 0 #a16207; }
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
 
-    /* HUD */
     #hud {
       position: fixed; top: 8px; left: 10px; right: 10px; z-index: 15;
       display: none; justify-content: space-between; align-items: center; gap: 6px;
@@ -61,24 +41,23 @@
     }
     .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; pointer-events: auto; }
     .pill {
-      background: rgba(15, 23, 42, 0.86); border: 1px solid #334155;
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
     }
     .coins-pill { border-color: #fde047; color: #fde047; }
     .hp-pill { border-color: #f87171; color: #fca5a5; }
-    .mini-btn {
-      background: #facc15; color: #1e1300; border: none; padding: 6px 11px;
+    .shop-mini-btn {
+      background: #facc15; color: #1e1300; border: none; padding: 6px 12px;
       border-radius: 999px; font-size: 12px; font-weight: 900; cursor: pointer;
     }
-    .mini-dark {
-      background: rgba(30, 41, 59, 0.9); color: #e2e8f0; border: 1px solid #475569;
+    .day-mini-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
       padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    /* HOTBAR */
     #hotbar {
       position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 15;
-      display: none; gap: 6px; background: rgba(15, 23, 42, 0.9);
+      display: none; gap: 6px; background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155; padding: 6px; border-radius: 14px;
     }
     .slot {
@@ -87,45 +66,50 @@
     }
     .slot.active { border-color: #facc15; background: #2c2410; color: #fde047; }
 
-    /* БУТОНИ ЗА ДЕЙСТВИЕ */
-    #touchControls {
-      position: fixed; inset: 0; z-index: 11; display: none; pointer-events: none;
-    }
-    .act-btn {
-      position: fixed; pointer-events: auto; border: none; border-radius: 999px;
-      font-weight: 900; font-size: 11px; color: #fff; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-    }
-    #btnHit   { right: 22px; bottom: 162px; width: 62px; height: 62px; background: #ef4444; }
-    #btnBuild { right: 96px; bottom: 152px; width: 52px; height: 52px; background: #22c55e; }
-    #btnMine  { right: 86px; bottom: 214px; width: 52px; height: 52px; background: #38bdf8; color: #061322; }
-
-    /* МАГАЗИН */
-    #shopModal, #deadModal {
+    #shopModal {
       position: fixed; inset: 0; z-index: 45; display: none;
       background: rgba(9, 13, 22, 0.95); flex-direction: column; align-items: center;
-      justify-content: center; padding: 16px; overflow-y: auto; gap: 12px;
+      padding: 16px; overflow-y: auto;
     }
-    .shop-head { width: 100%; max-width: 680px; display: flex; justify-content: space-between; align-items: center; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; width: 100%; max-width: 680px; }
-    .s-item { background: #111827; border: 1px solid #334155; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .shop-head {
+      width: 100%; max-width: 680px; display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 12px; gap: 8px;
+    }
+    .shop-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px; width: 100%; max-width: 680px;
+    }
+    .s-item {
+      background: #111827; border: 1px solid #334155; border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
     .s-item h4 { font-size: 14px; color: #fde047; }
     .s-item p { font-size: 11px; color: #cbd5e1; line-height: 1.35; }
-    .s-buy { padding: 8px; border: none; border-radius: 10px; font-weight: 900; font-size: 12px; cursor: pointer; background: #38bdf8; color: #061322; }
+    .s-buy {
+      padding: 8px; border: none; border-radius: 10px; font-weight: 900;
+      font-size: 12px; cursor: pointer; background: #38bdf8; color: #061322;
+    }
     .s-buy.owned { background: #22c55e; color: #052e16; }
+
+    #deadModal {
+      position: fixed; inset: 0; z-index: 42; display: none;
+      background: rgba(15, 23, 42, 0.92); flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 20px; gap: 12px;
+    }
+    #deadModal h2 { font-size: 28px; color: #f87171; }
   </style>
 </head>
 <body>
 
 <div id="startOverlay">
-  <div class="mc-ver">MINECRAFT BETA 2.1 VERSION · 3D</div>
-  <div class="mc-title">MINECRAFT 3D SANDBOX</div>
+  <div class="mc-ver">MINECRAFT BETA 2.1 VERSION</div>
+  <div class="mc-title">MINECRAFT SANDBOX</div>
   <p class="mc-desc">
-    Истински 3D блок свят в браузъра: ляв джойстик за ходене, плъзгане по екрана за оглеждане, ръка и меч отпред, 3D дървета, къщи, хора, животни, зомбита и <b>SHOP</b>.
+    Ръка и меч отпред, чупене на дървета с <b>MINE</b>, строене на стени и къщи с <b>BUILD</b>, битки със зомбита с <b>HIT</b> и покупки в <b>SHOP</b>.
   </p>
-  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-    <button class="btn btn-green" onclick="startGame3D()">▶ НАЧАЛО НА ИГРАТА</button>
-    <button class="btn btn-gold" onclick="openShop()">🛒 SHOP</button>
+  <div class="start-actions">
+    <button type="button" id="playStartBtn" class="btn btn-green">▶ НАЧАЛО НА ИГРАТА</button>
+    <button type="button" id="openShopStartBtn" class="btn btn-gold">🛒 SHOP</button>
   </div>
 </div>
 
@@ -133,154 +117,544 @@
   <div class="hud-group">
     <div class="pill hp-pill" id="hpText">❤ HP: 100</div>
     <div class="pill coins-pill" id="coinsText">🪙 120</div>
-    <div class="pill" id="resText">🪵 8 · 🧱 8</div>
+    <div class="pill" id="resText">🪵 6 · 🧱 6</div>
     <div class="pill" id="timeText">☀ Ден</div>
   </div>
   <div class="hud-group">
-    <button class="mini-dark" onclick="toggleDayNight()">☀/🌙</button>
-    <button class="mini-btn" onclick="openShop()">🛒 SHOP</button>
+    <button type="button" id="toggleDayBtn" class="day-mini-btn">☀/🌙 Смени време</button>
+    <button type="button" id="openShopHudBtn" class="shop-mini-btn">🛒 SHOP</button>
   </div>
 </div>
 
-<div id="touchControls">
-  <button class="act-btn" id="btnHit" onclick="doHit()">HIT</button>
-  <button class="act-btn" id="btnBuild" onclick="doBuild()">BUILD</button>
-  <button class="act-btn" id="btnMine" onclick="doMine()">MINE</button>
-</div>
-
-<div id="handView">
-  <div class="sword-blade" id="handSword"></div>
-  <div class="sword-guard"></div>
-  <div class="mc-arm"></div>
-</div>
-
 <div id="hotbar">
-  <button class="slot active" data-mat="wood" onclick="pickMat('wood', this)">🪵 Дърво</button>
-  <button class="slot" data-mat="brick" onclick="pickMat('brick', this)">🧱 Стена</button>
-  <button class="slot" data-mat="house" onclick="pickMat('house', this)">🏠 Къща</button>
+  <button type="button" class="slot active" data-mat="wood">🪵 Дърво</button>
+  <button type="button" class="slot" data-mat="brick">🧱 Стена</button>
+  <button type="button" class="slot" data-mat="house">🏠 Къща</button>
 </div>
 
 <div id="shopModal">
   <div class="shop-head">
     <div class="pill coins-pill" id="shopCoins">🪙 120</div>
-    <button class="btn btn-dark" style="padding:7px 14px; font-size:12px;" onclick="closeShop()">Затвори</button>
+    <button type="button" id="closeShopBtn" class="btn btn-dark" style="padding:7px 14px; font-size:12px;">Затвори</button>
   </div>
   <div class="shop-grid" id="shopGrid"></div>
 </div>
 
 <div id="deadModal">
-  <h2 style="color:#f87171;">Зомбитата те повалиха!</h2>
-  <p style="font-size:13px; color:#cbd5e1;">Възроди се с пълно HP и продължи в 3D света.</p>
-  <button class="btn btn-green" onclick="respawn3D()">Възроди се</button>
+  <h2>Зомбитата те повалиха!</h2>
+  <p style="font-size:13px; color:#cbd5e1;">Можеш да се възродиш с пълно HP и да продължиш в света.</p>
+  <button type="button" id="respawnBtn" class="btn btn-green">Възроди се</button>
 </div>
 
-<canvas id="view3d"></canvas>
-<canvas id="joyCanvas" style="position:fixed; left:0; bottom:0; width:210px; height:210px; z-index:12; display:none; pointer-events:none;"></canvas>
+<canvas id="mcCanvas"></canvas>
 
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
+(function () {
+  const canvas = document.getElementById('mcCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = canvas.width = window.innerWidth;
+  let H = canvas.height = window.innerHeight;
+  window.addEventListener('resize', function () {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  });
+
+  const TILE = 48;
+  const COLS = 36;
+  const ROWS = 26;
+  const WORLD_W = COLS * TILE;
+  const WORLD_H = ROWS * TILE;
+
   const SHOP_ITEMS = [
-    { id: 'sword_iron', name: 'Железен меч', cost: 80, dmgBonus: 18, hpBonus: 0, desc: '+18 удар срещу зомбита и железен меч в ръката.' },
-    { id: 'sword_dia',  name: 'Диамантен меч', cost: 180, dmgBonus: 36, hpBonus: 0, desc: '+36 удар и син диамантен меч.' },
-    { id: 'armor_gold', name: 'Златна броня', cost: 120, dmgBonus: 0, hpBonus: 50, desc: '+50 максимален живот (HP).' },
-    { id: 'pack_coins', name: 'Бонус 150 монети + блокове', cost: 0, dmgBonus: 0, hpBonus: 0, coinsGive: 150, desc: 'Безплатни монети, дърво и тухли.' }
+    { id: 'sword_iron', name: 'Железен меч', cost: 80, dmgBonus: 18, hpBonus: 0, desc: 'Увеличава удара срещу зомбита с +18.' },
+    { id: 'sword_dia',  name: 'Диамантен меч', cost: 180, dmgBonus: 36, hpBonus: 0, desc: 'Мощен удар с +36 щета.' },
+    { id: 'armor_gold', name: 'Златна броня', cost: 120, dmgBonus: 0, hpBonus: 50, desc: 'Добавя +50 максимален живот (HP).' },
+    { id: 'pack_coins', name: 'Бонус 150 монети + ресурси', cost: 0, dmgBonus: 0, hpBonus: 0, coinsGive: 150, desc: 'Безплатен тестов пакет монети и материали за строеж.' }
   ];
 
-  let scene, camera, renderer, sunLight, hemiLight;
-  let blocksGroup, mobsGroup;
-  let blockMeshes = new Map(); /* "x,y,z" -> Mesh */
+  let gameRunning = false;
   let isNight = false;
-  let started = false;
-  let hp = 100, maxHp = 100, dmg = 22, coins = 120, wood = 8, brick = 8;
-  let selectedMat = 'wood';
+  let dayTimer = 0;
+  let prevTime = 0;
+  let coins = 120;
+  let woodCount = 6;
+  let brickCount = 6;
+  let swingAnim = 0;
   let ownedShop = {};
-  let yaw = 0, pitch = 0.12;
-  let joy = { active: false, id: null, bx: 95, by: 115, dx: 0, dy: 0 };
-  let lookTouch = { id: null, lastX: 0, lastY: 0 };
-  let villagers3D = [], animals3D = [], zombies3D = [];
-  let prevT = 0;
+  let selectedMat = 'wood';
 
-  function keyXYZ(x, y, z) { return x + ',' + y + ',' + z; }
+  let mapGrid = [];
+  let player = { x: 8.5 * TILE, y: 11.5 * TILE, r: 15, hp: 100, maxHp: 100, dmg: 22, spd: 210, dirX: 1, dirY: 0, hitCd: 0 };
+  let villagers = [];
+  let animals = [];
+  let zombies = [];
+  let cam = { x: 0, y: 0 };
+  let joy = { active: false, id: null, bx: 95, by: H - 105, dx: 0, dy: 0 };
 
-  function makeBox(w, h, d, color) {
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const mat = new THREE.MeshLambertMaterial({ color: color });
-    const m = new THREE.Mesh(geo, mat);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    return m;
+  function placeHouseAt(c0, r0, w, h) {
+    for (let r = r0; r < r0 + h; r++) {
+      for (let c = c0; c < c0 + w; c++) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
+        mapGrid[r][c] = (r === r0 || r === r0 + h - 1 || c === c0 || c === c0 + w - 1) ? 4 : 5;
+      }
+    }
+    const doorC = Math.min(COLS - 1, c0 + Math.floor(w / 2));
+    const doorR = Math.min(ROWS - 1, r0 + h - 1);
+    mapGrid[doorR][doorC] = 1;
   }
 
-  function addBlock(gx, gy, gz, type) {
-    const k = keyXYZ(gx, gy, gz);
-    if (blockMeshes.has(k)) return;
-    let col = 0x22c55e;
-    if (type === 'dirt') col = 0x854d0e;
-    else if (type === 'wood') col = 0x78350f;
-    else if (type === 'leaf') col = 0x15803d;
-    else if (type === 'brick') col = 0xb91c1c;
-    else if (type === 'roof') col = 0xd97706;
-    else if (type === 'path') col = 0xa16207;
-
-    const mesh = makeBox(1, 1, 1, col);
-    mesh.position.set(gx, gy, gz);
-    mesh.userData.type = type;
-    blocksGroup.add(mesh);
-    blockMeshes.set(k, mesh);
+  function placeTreeAt(tc, tr) {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        const nr = tr + dr, nc = tc + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          if (mapGrid[nr][nc] === 0 || mapGrid[nr][nc] === 1) mapGrid[nr][nc] = 3;
+        }
+      }
+    }
+    if (tr >= 0 && tr < ROWS && tc >= 0 && tc < COLS) mapGrid[tr][tc] = 2;
   }
 
-  function removeBlock(gx, gy, gz) {
-    const k = keyXYZ(gx, gy, gz);
-    const mesh = blockMeshes.get(k);
-    if (!mesh) return;
-    blocksGroup.remove(mesh);
-    blockMeshes.delete(k);
+  function buildWorld() {
+    mapGrid = [];
+    for (let r = 0; r < ROWS; r++) {
+      const row = [];
+      for (let c = 0; c < COLS; c++) row.push((r === 12 || c === 14) ? 1 : 0);
+      mapGrid.push(row);
+    }
+    placeHouseAt(5, 5, 5, 4);
+    placeHouseAt(12, 5, 5, 4);
+    placeHouseAt(20, 6, 5, 4);
+
+    placeTreeAt(4, 9);
+    placeTreeAt(11, 10);
+    placeTreeAt(6, 14);
+    placeTreeAt(10, 15);
+    placeTreeAt(17, 11);
+    placeTreeAt(23, 13);
+
+    villagers = [
+      { x: 9.5 * TILE, y: 11.5 * TILE, vx: 32, vy: 0, t: 1.5, shirt: '#38bdf8' },
+      { x: 14.5 * TILE, y: 11.5 * TILE, vx: -30, vy: 18, t: 2.0, shirt: '#a855f7' }
+    ];
+    animals = [
+      { x: 7.5 * TILE, y: 13.5 * TILE, vx: 35, vy: 14, t: 1.4, kind: 'pig', col: '#f472b6' },
+      { x: 12.5 * TILE, y: 13.5 * TILE, vx: -32, vy: -10, t: 1.7, kind: 'sheep', col: '#f8fafc' }
+    ];
+    zombies = [];
+    for (let i = 0; i < 4; i++) spawnZombie();
   }
 
-  function buildTree3D(tx, tz) {
-    addBlock(tx, 1, tz, 'wood');
-    addBlock(tx, 2, tz, 'wood');
-    for (let dx = -1; dx <= 1; dx++) {
-      for (let dz = -1; dz <= 1; dz++) {
-        for (let dy = 3; dy <= 4; dy++) {
-          if (Math.abs(dx) + Math.abs(dz) + (dy - 3) <= 2) {
-            addBlock(tx + dx, dy, tz + dz, 'leaf');
+  function spawnZombie() {
+    const spots = [
+      [15 * TILE, 9.5 * TILE],
+      [18 * TILE, 14 * TILE],
+      [25 * TILE, 8 * TILE],
+      [24 * TILE, 17 * TILE]
+    ];
+    const sp = spots[Math.floor(Math.random() * spots.length)];
+    zombies.push({
+      x: sp[0] + (Math.random() * 24 - 12),
+      y: sp[1] + (Math.random() * 24 - 12),
+      r: 15, hp: 50, maxHp: 50, spd: 74, atkCd: 0.9
+    });
+  }
+
+  function updateHud() {
+    document.getElementById('hpText').textContent = '❤ HP: ' + Math.max(0, Math.ceil(player.hp));
+    document.getElementById('coinsText').textContent = '🪙 ' + coins;
+    document.getElementById('resText').textContent = '🪵 ' + woodCount + ' · 🧱 ' + brickCount;
+  }
+
+  function startWorld() {
+    document.getElementById('startOverlay').style.display = 'none';
+    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('hotbar').style.display = 'flex';
+    buildWorld();
+    player.x = 8.5 * TILE;
+    player.y = 11.5 * TILE;
+    player.hp = player.maxHp;
+    updateHud();
+    gameRunning = true;
+    prevTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function toggleDayNight() {
+    isNight = !isNight;
+    document.getElementById('timeText').textContent = isNight ? '🌙 Нощ' : '☀ Ден';
+  }
+
+  function openShop() {
+    document.getElementById('shopCoins').textContent = '🪙 ' + coins;
+    const grid = document.getElementById('shopGrid');
+    grid.innerHTML = '';
+    SHOP_ITEMS.forEach(function (it) {
+      const already = Boolean(ownedShop[it.id]);
+      const div = document.createElement('div');
+      div.className = 's-item';
+
+      const info = document.createElement('div');
+      const h4 = document.createElement('h4');
+      h4.textContent = it.name;
+      const p = document.createElement('p');
+      p.textContent = it.desc;
+      info.appendChild(h4);
+      info.appendChild(p);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 's-buy' + (already ? ' owned' : '');
+      btn.textContent = already ? 'КУПЕНО' : (it.cost === 0 ? 'ВЗЕМИ БЕЗПЛАТНО' : 'КУПИ (' + it.cost + ' 🪙)');
+      btn.addEventListener('click', function () {
+        if (it.coinsGive) {
+          coins += it.coinsGive;
+          woodCount += 6;
+          brickCount += 6;
+          updateHud();
+          openShop();
+          return;
+        }
+        if (ownedShop[it.id] || coins < it.cost) return;
+        coins -= it.cost;
+        ownedShop[it.id] = true;
+        player.dmg += it.dmgBonus || 0;
+        if (it.hpBonus) {
+          player.maxHp += it.hpBonus;
+          player.hp += it.hpBonus;
+        }
+        updateHud();
+        openShop();
+      });
+
+      div.appendChild(info);
+      div.appendChild(btn);
+      grid.appendChild(div);
+    });
+    document.getElementById('shopModal').style.display = 'flex';
+  }
+
+  function closeShop() {
+    document.getElementById('shopModal').style.display = 'none';
+  }
+
+  function respawnPlayer() {
+    document.getElementById('deadModal').style.display = 'none';
+    player.hp = player.maxHp;
+    player.x = 8.5 * TILE;
+    player.y = 11.5 * TILE;
+    updateHud();
+    gameRunning = true;
+    prevTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function getActionButtons() {
+    const rx = W - 76, ry = H - 108;
+    return [
+      { id: 'hit',   label: 'HIT',   x: rx,      y: ry,      r: 33, col: '#ef4444' },
+      { id: 'build', label: 'BUILD', x: rx - 78, y: ry + 8,  r: 27, col: '#22c55e' },
+      { id: 'mine',  label: 'MINE',  x: rx - 56, y: ry - 62, r: 27, col: '#38bdf8' }
+    ];
+  }
+
+  function doAction(id) {
+    if (!gameRunning || player.hp <= 0) return;
+    swingAnim = 1.0;
+
+    if (id === 'hit') {
+      if (player.hitCd > 0) return;
+      player.hitCd = 0.32;
+      for (let i = zombies.length - 1; i >= 0; i--) {
+        const z = zombies[i];
+        if (Math.hypot(z.x - player.x, z.y - player.y) <= 82) {
+          z.hp -= player.dmg;
+          z.x += player.dirX * 18;
+          z.y += player.dirY * 18;
+          if (z.hp <= 0) {
+            zombies.splice(i, 1);
+            coins += 25;
+            updateHud();
+            spawnZombie();
+          }
+        }
+      }
+    } else if (id === 'build') {
+      const tx = Math.floor((player.x + player.dirX * TILE) / TILE);
+      const ty = Math.floor((player.y + player.dirY * TILE) / TILE);
+      if (selectedMat === 'house') {
+        if (brickCount >= 4 && woodCount >= 2) {
+          brickCount -= 4;
+          woodCount -= 2;
+          placeHouseAt(tx - 1, ty - 1, 4, 4);
+        }
+      } else if (selectedMat === 'brick') {
+        if (brickCount > 0 && ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+          brickCount--;
+          mapGrid[ty][tx] = 4;
+        }
+      } else {
+        if (woodCount > 0 && ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+          woodCount--;
+          mapGrid[ty][tx] = 2;
+        }
+      }
+      updateHud();
+    } else if (id === 'mine') {
+      const tx = Math.floor((player.x + player.dirX * TILE) / TILE);
+      const ty = Math.floor((player.y + player.dirY * TILE) / TILE);
+      if (ty >= 0 && ty < ROWS && tx >= 0 && tx < COLS) {
+        const t = mapGrid[ty][tx];
+        if (t === 2 || t === 3) {
+          mapGrid[ty][tx] = 0;
+          woodCount += 2;
+          coins += 5;
+          updateHud();
+        } else if (t === 4 || t === 5) {
+          mapGrid[ty][tx] = 0;
+          brickCount += 2;
+          coins += 5;
+          updateHud();
+        }
+      }
+    }
+  }
+
+  document.getElementById('playStartBtn').addEventListener('click', startWorld);
+  document.getElementById('openShopStartBtn').addEventListener('click', openShop);
+  document.getElementById('openShopHudBtn').addEventListener('click', openShop);
+  document.getElementById('closeShopBtn').addEventListener('click', closeShop);
+  document.getElementById('toggleDayBtn').addEventListener('click', toggleDayNight);
+  document.getElementById('respawnBtn').addEventListener('click', respawnPlayer);
+
+  document.querySelectorAll('#hotbar .slot').forEach(function (slot) {
+    slot.addEventListener('click', function () {
+      selectedMat = slot.getAttribute('data-mat');
+      document.querySelectorAll('#hotbar .slot').forEach(function (s) { s.classList.remove('active'); });
+      slot.classList.add('active');
+    });
+  });
+
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (t.clientX < W * 0.48 && !joy.active) {
+        joy.active = true; joy.id = t.identifier; joy.bx = t.clientX; joy.by = t.clientY; joy.dx = 0; joy.dy = 0;
+      } else {
+        const btns = getActionButtons();
+        for (let b = 0; b < btns.length; b++) {
+          if (Math.hypot(t.clientX - btns[b].x, t.clientY - btns[b].y) <= btns[b].r + 14) {
+            doAction(btns[b].id);
           }
         }
       }
     }
-  }
+  }, { passive: false });
 
-  function buildHouse3D(x0, z0, w, d) {
-    for (let x = x0; x < x0 + w; x++) {
-      for (let z = z0; z < z0 + d; z++) {
-        const isEdge = (x === x0 || x === x0 + w - 1 || z === z0 || z === z0 + d - 1);
-        const isDoor = (z === z0 + d - 1 && x === x0 + Math.floor(w / 2));
-        if (isEdge && !isDoor) {
-          addBlock(x, 1, z, 'brick');
-          addBlock(x, 2, z, 'brick');
-        }
-        addBlock(x, 3, z, 'roof');
+  canvas.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const t = e.changedTouches[i];
+      if (joy.active && t.identifier === joy.id) {
+        const vx = t.clientX - joy.bx, vy = t.clientY - joy.by;
+        const d = Math.hypot(vx, vy) || 1;
+        joy.dx = (vx / d) * Math.min(d, 46) / 46;
+        joy.dy = (vy / d) * Math.min(d, 46) / 46;
       }
     }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function (e) {
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (joy.active && e.changedTouches[i].identifier === joy.id) { joy.active = false; joy.dx = 0; joy.dy = 0; }
+    }
+  });
+
+  canvas.addEventListener('mousedown', function (e) {
+    const btns = getActionButtons();
+    for (let b = 0; b < btns.length; b++) {
+      if (Math.hypot(e.clientX - btns[b].x, e.clientY - btns[b].y) <= btns[b].r + 10) {
+        doAction(btns[b].id);
+      }
+    }
+  });
+
+  function isSolidAt(px, py) {
+    const c = Math.floor(px / TILE);
+    const r = Math.floor(py / TILE);
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+    return mapGrid[r][c] === 4;
   }
 
-  function createHumanoid(shirtHex, headHex, scale) {
-    const g = new THREE.Group();
-    const s = scale || 1;
-    const body = makeBox(0.55 * s, 0.75 * s, 0.3 * s, shirtHex);
-    body.position.y = 0.85 * s;
-    const head = makeBox(0.55 * s, 0.55 * s, 0.55 * s, headHex);
-    head.position.y = 1.52 * s;
-    g.add(body, head);
-    return g;
+  function loop(now) {
+    if (!gameRunning) return;
+    const dt = Math.min(0.05, (now - prevTime) / 1000);
+    prevTime = now;
+
+    swingAnim = Math.max(0, swingAnim - dt * 4.5);
+    dayTimer += dt;
+    if (dayTimer > 35) {
+      dayTimer = 0;
+      toggleDayNight();
+    }
+
+    player.hitCd = Math.max(0, player.hitCd - dt);
+    const len = Math.hypot(joy.dx, joy.dy);
+    if (len > 0.05) {
+      player.dirX = joy.dx / len;
+      player.dirY = joy.dy / len;
+      const nx = Math.max(20, Math.min(WORLD_W - 20, player.x + joy.dx * player.spd * dt));
+      const ny = Math.max(20, Math.min(WORLD_H - 20, player.y + joy.dy * player.spd * dt));
+      if (!isSolidAt(nx, player.y)) player.x = nx;
+      if (!isSolidAt(player.x, ny)) player.y = ny;
+    }
+
+    villagers.concat(animals).forEach(function (ent) {
+      ent.t -= dt;
+      if (ent.t <= 0) {
+        ent.t = 1.2 + Math.random() * 2;
+        const ang = Math.random() * Math.PI * 2;
+        const spd = ent.shirt ? 30 : 35;
+        ent.vx = Math.cos(ang) * spd;
+        ent.vy = Math.sin(ang) * spd;
+      }
+      const nx = Math.max(24, Math.min(WORLD_W - 24, ent.x + ent.vx * dt));
+      const ny = Math.max(24, Math.min(WORLD_H - 24, ent.y + ent.vy * dt));
+      if (!isSolidAt(nx, ent.y)) ent.x = nx;
+      if (!isSolidAt(ent.x, ny)) ent.y = ny;
+    });
+
+    zombies.forEach(function (z) {
+      z.atkCd = Math.max(0, z.atkCd - dt);
+      const dx = player.x - z.x;
+      const dy = player.y - z.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (dist > 28) {
+        const nx = z.x + (dx / dist) * z.spd * dt;
+        const ny = z.y + (dy / dist) * z.spd * dt;
+        if (!isSolidAt(nx, z.y)) z.x = nx;
+        if (!isSolidAt(z.x, ny)) z.y = ny;
+      } else if (z.atkCd <= 0) {
+        z.atkCd = 1.0;
+        player.hp -= 12;
+        updateHud();
+      }
+    });
+
+    cam.x = Math.max(0, Math.min(WORLD_W - W, player.x - W / 2));
+    cam.y = Math.max(0, Math.min(WORLD_H - H, player.y - H / 2));
+    updateHud();
+
+    if (player.hp <= 0) {
+      gameRunning = false;
+      document.getElementById('deadModal').style.display = 'flex';
+      return;
+    }
+
+    renderWorld();
+    requestAnimationFrame(loop);
   }
 
-  function createAnimal(colHex) {
-    const g = new THREE.Group();
-    const body = makeBox(0.65, 0.55, 1.0, colHex);
-    body.position.y = 0.65;
-    const head = makeBox(0.5, 0.5, 0.45, colHex);
-    head.position.set(0, 0.8, 0.62);
-    g.add(body, head);
-    return g;
+  function drawBlockEntity(x, y, headCol, bodyCol, label) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = bodyCol;
+    ctx.fillRect(-10, -4, 20, 18);
+    ctx.fillStyle = headCol;
+    ctx.fillRect(-9, -18, 18, 15);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-5, -13, 3, 3);
+    ctx.fillRect(2, -13, 3, 3);
+    if (label) {
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, 0, -23);
+    }
+    ctx.restore();
+  }
+
+  function drawFirstPersonHand() {
+    const hx = W * 0.72;
+    const hy = H - 54 - swingAnim * 26;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(-0.35 - swingAnim * 0.45);
+    ctx.fillStyle = ownedShop.sword_dia ? '#38bdf8' : (ownedShop.sword_iron ? '#e2e8f0' : '#d97706');
+    ctx.fillRect(-8, -72, 16, 46);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(-16, -28, 32, 7);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(-14, -22, 28, 68);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-14, -22, 28, 68);
+    ctx.restore();
+  }
+
+  function renderWorld() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(-cam.x, -cam.y);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = mapGrid[r][c];
+        const x = c * TILE, y = r * TILE;
+        if (t === 1) ctx.fillStyle = '#a16207';
+        else if (t === 2) ctx.fillStyle = '#78350f';
+        else if (t === 3) ctx.fillStyle = '#15803d';
+        else if (t === 4) ctx.fillStyle = '#991b1b';
+        else if (t === 5) ctx.fillStyle = '#b45309';
+        else ctx.fillStyle = (r + c) % 2 === 0 ? '#22c55e' : '#16a34a';
+
+        ctx.fillRect(x, y, TILE, TILE);
+        ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+        ctx.strokeRect(x, y, TILE, TILE);
+      }
+    }
+
+    animals.forEach(function (a) {
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.fillStyle = a.col;
+      ctx.fillRect(-13, -9, 26, 18);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, -5, 3, 3);
+      ctx.restore();
+    });
+
+    villagers.forEach(function (v) { drawBlockEntity(v.x, v.y, '#fcd34d', v.shirt, 'Villager'); });
+    zombies.forEach(function (z) { drawBlockEntity(z.x, z.y, '#4ade80', '#1d4ed8', 'Zombie'); });
+    drawBlockEntity(player.x, player.y, '#fde68a', '#2563eb', 'YOU');
+
+    ctx.restore();
+
+    if (isNight) {
+      ctx.fillStyle = 'rgba(15, 23, 60, 0.36)';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (gameRunning) {
+      drawFirstPersonHand();
+
+      ctx.beginPath(); ctx.arc(joy.bx, joy.by, 46, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(joy.bx + joy.dx * 38, joy.by + joy.dy * 38, 20, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(250,204,21,0.78)'; ctx.fill();
+
+      getActionButtons().forEach(function (b) {
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = b.col; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(b.label, b.x, b.y);
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
+      
